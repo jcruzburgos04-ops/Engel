@@ -497,9 +497,23 @@ window.addEventListener('hashchange', dibujar);
     estado.config = configuracion;
     estado.usuario = configuracion.usuario && configuracion.usuario.activo ? configuracion.usuario : null;
   } catch (error) {
+    // Con internet andando, que la base no conteste casi siempre es que
+    // Supabase pauso el proyecto (7 dias sin uso). Se dice como arreglarlo.
+    const conInternet = navigator.onLine !== false;
     cajaLogin(
-      h('div', { class: 'aviso aviso--error' }, `No se pudo conectar con la base de datos: ${error.message}`),
-      h('p', { class: 'tenue' }, `Revisa que la direccion en config.js sea correcta (${config.url || 'sin definir'}).`),
+      h('div', { class: 'aviso aviso--error' },
+        conInternet
+          ? 'La base de datos no responde.'
+          : `No se pudo conectar con la base de datos: ${error.message}`),
+      conInternet
+        ? h('div', { class: 'tenue' },
+            h('p', {}, 'Si pasa mas de unos minutos, lo mas probable es que Supabase la haya pausado. Para reactivarla (no se pierde nada):'),
+            h('ol', {},
+              h('li', {}, 'Entrar a supabase.com con la cuenta de la concesionaria.'),
+              h('li', {}, 'Abrir el proyecto (dice "Paused").'),
+              h('li', {}, 'Tocar "Restore project" y esperar unos minutos.')),
+            h('p', { class: 'mini' }, `Detalle: ${error.message}`))
+        : h('p', { class: 'tenue' }, 'Revisa tu conexion a internet.'),
       h('button', { class: 'boton boton--ancho', type: 'button', onClick: () => location.reload() }, 'Reintentar')
     );
     return;

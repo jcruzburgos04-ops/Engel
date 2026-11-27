@@ -5,7 +5,10 @@
 
 import { config } from './config.js';
 
-const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// Version fija: con "@2" el CDN entregaba siempre la ultima, y una version
+// nueva de la biblioteca podia cambiar la web sin que nadie tocara nada.
+// Para actualizarla: cambiar el numero, probar y publicar.
+const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm';
 
 let clientePromesa;
 

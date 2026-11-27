@@ -325,8 +325,12 @@ no hay que cambiar nada de la web. Mientras tanto, conviene bajar la copia
 completa cada tanto y guardarla aparte.
 
 > Los proyectos gratuitos de Supabase se pausan si no reciben ni una consulta
-> durante 7 dias seguidos. Con uso diario eso no pasa; si llegara a pasar, se
-> reactivan desde el panel con un boton.
+> durante 7 dias seguidos. Para que no pase, la tarea **Mantener la base activa**
+> (`.github/workflows/mantener-activa.yml`) le hace una consulta minima cada dos
+> dias, sin necesitar ninguna contrasena. Si alguna vez la base no responde,
+> esa tarea falla y GitHub manda un mail; la web tambien lo explica en pantalla.
+> Para reactivarla: supabase.com → abrir el proyecto → **Restore project**.
+> No se pierde nada.
 
 ---
 

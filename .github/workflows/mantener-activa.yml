@@ -1,0 +1,62 @@
+# Mantiene despierta la base de Supabase.
+#
+# Los proyectos gratuitos de Supabase se pausan solos si pasan 7 dias sin
+# ninguna consulta (por ejemplo, en vacaciones) y la web deja de andar hasta
+# que alguien los reactiva a mano. Esta tarea hace una consulta minima cada
+# dos dias, asi nunca llega a 7.
+#
+# Si la base no responde, la tarea falla y GitHub manda un mail avisando,
+# con los pasos para reactivarla.
+#
+# No necesita secretos: usa la misma clave publica que la web.
+
+name: Mantener la base activa
+
+on:
+  schedule:
+    # Dia por medio a las 9:17 de Argentina (12:17 UTC).
+    - cron: '17 12 */2 * *'
+  # Para correrla a mano desde la solapa Actions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Solo para volver a habilitarse (ver el ultimo paso).
+  actions: write
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Consultar la base
+        run: |
+          if node herramientas/despertar-base.js > resultado.txt 2>&1; then
+            cat resultado.txt
+            echo "✅ $(tail -n 1 resultado.txt)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat resultado.txt
+            {
+              echo "### ❌ La base de datos no responde"
+              echo '```'
+              cat resultado.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::La base de Supabase no responde. Probablemente este pausada: entrar a supabase.com, abrir el proyecto y tocar 'Restore project'."
+            exit 1
+          fi
+
+      # GitHub apaga las tareas programadas de los repositorios que pasan 60
+      # dias sin cambios. Volver a habilitarla en cada corrida evita que se
+      # apague justo cuando nadie toca el codigo.
+      - name: Seguir programada
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/mantener-activa.yml/enable" || echo "::warning::No se pudo renovar la programacion."
