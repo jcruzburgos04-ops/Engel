@@ -12,6 +12,7 @@ ventas-engel-*.csv
 herramientas/pruebas/.pids
 herramientas/pruebas/deposito/
 titulo-prueba.pdf
+titulo-stock.pdf
 comprobante-prueba.pdf
 
 # La escribe la publicacion (herramientas/marcar-version.js)
