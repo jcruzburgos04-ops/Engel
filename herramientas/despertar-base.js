@@ -60,6 +60,9 @@ async function consultar({ url, clave }) {
       return;
     } catch (error) {
       ultimo = error;
+      // "fetch failed" solo no dice nada: la causa real (DNS, conexion) viene adentro.
+      const causa = error.cause ? ` (${error.cause.code || ''} ${error.cause.message || ''})`.replace('( ', '(') : '';
+      if (causa) error.message += causa;
       console.log(`Intento ${intento}: ${error.message}`);
       if (intento < INTENTOS) await new Promise((r) => setTimeout(r, 20000));
     }
